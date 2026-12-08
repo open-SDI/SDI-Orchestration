@@ -14,25 +14,25 @@
    3. [오케스트레이션 엔진](#오케스트레이션-엔진-)
 6. [로그 확인](#6-로그-확인-)
 7. [기타 커맨드 레퍼런스](#7-기타-커맨드-레퍼런스)
-8. [미션 구성](#8-미션-구성)
+8. [워크로드 구성](#8-워크로드-구성-2개)
 9. [참고 자료](#-9-참고-자료)
 
 -----
 
-## 🗂️ 1. 리포지터리 구조
+## 🗂 1. 리포지터리 구조
 
 ```text
 SDI-Orchestration/
 ├── MALE-Advisor/             # MALE 기반 Advisor 파일    
-│   └── MALE-Advisor-deploy.yaml   # Policy Engine Deployemnt
+│   └── MALE-Advisor-deploy.yaml   # Policy Engine Deployment
 ├── MALE-Profiler/           # MALE 기반 Profiler 파일     
-│   └── MALE-Profiler-deploy.yaml  # Analysis Engine Deployemnt
+│   └── MALE-Profiler-deploy.yaml  # Analysis Engine Deployment
 ├── Metric-Collector/            # 메트릭 수집 · 적재 스택 매니페스트
 │   └── Metric-Collector-deploy.yaml  # 메트릭콜렉터 필요 모듈 및 · InfluxDB 포함     
 ├── Mission/                      # 미션 yaml
 │   ├── fastapi_image_server.yaml # show yolo image server
-│   ├── yolo-backbone-move.yaml   # yolo backbnone-layer Deployment
-│   └── yolo-neck-head.yaml       # yolo neck&head layer Deploymen
+│   ├── yolo-backbone-move.yaml   # yolo backbone-layer Deployment
+│   └── yolo-neck-head.yaml       # yolo neck&head layer Deployment
 ├── SDI-Scheduler/   # SDI스케줄러  배포 파일             
 │   ├── SDI-Scheduler-deploy.yaml # SDI‑Scheduler Deployment · RBAC
 │   └── test-SDI-Scheduler.yaml # 스케줄러 동작 검증용 워크로드   
@@ -43,14 +43,14 @@ SDI-Orchestration/
 | 경로                                      | 설명                                                                                                               |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | **MALE-Advisor/MALE-Advisor-deploy.yaml**              | **policy‑engine**  Deployment 를 정의한다.                                                       |
-| **MALE-Profiler/MALE Profiler-deploy.yaml**              | **analysis‑engine**  Deployment 를 정의한다.                                                       |
+| **MALE-Profiler/MALE-Profiler-deploy.yaml**              | **analysis‑engine**  Deployment 를 정의한다.                                                       |
 | **Metric-Collector/Metric-Collector-deploy.yaml**      | metric-collector + InfluxDB + metrics‑ingester Deployment 및 관련 Secret·Service 를 일괄 정의한다.                         |
-| **SDI-Scheduler/sdi‑scheduler‑deploy.yaml** | ServiceAccount·ClusterRole·Binding + Deployment 로 구성된 **SDI Scheduler** 매니페스트다. 터틀봇 배터리 및 위치정보를 기반하여 스케줄링을 진행한다. |
-| **SDI-Scheduler/test-SDI-Scheduler.yaml**   | `schedulerName: SDI-Scheduler` 스케줄러 동작 여부를 즉시 확인할 수 있는 간단한 워크로드 이다.                                              |
+| **SDI-Scheduler/SDI-Scheduler-deploy.yaml** | ServiceAccount·ClusterRole·Binding + Deployment 로 구성된 **SDI Scheduler** 매니페스트다. 터틀봇 배터리 및 위치정보를 기반하여 스케줄링을 진행한다. |
+| **SDI-Scheduler/test-SDI-Scheduler.yaml**   | `schedulerName: sdi-scheduler` 스케줄러 동작 여부를 즉시 확인할 수 있는 간단한 워크로드 이다.                                              |
 
 ---
 
-## 🛠️ 2. 환경 설정 및 버전
+## 🛠 2. 환경 설정 및 버전
 
 Control-plane(터틀봇 원격 PC) 의 주요 소프트웨어 및 버전 정보 Control-plane이 터틀봇 원격 PC 가 아닐경우, ROS는 관련 없는 점 참고바랍니다.
 
@@ -111,7 +111,7 @@ cp /etc/rancher/k3s/k3s.yaml ~/.kube/config  # k9s에서 k3s 클러스터 조회
 ### 프로파일링 컴포넌트&#x20;
 
 ```bash
-git clone https://github.com/sungmin306/SDI-Orchestration.git
+git clone https://github.com/open-SDI/SDI-Orchestration.git
 cd SDI-Orchestration/Metric-Collector/
 
 # 주석 “직접 설정” 적힌 부분(12·13·21·22행) id,pw 설정
@@ -184,11 +184,11 @@ kubectl apply -f test-SDI-Scheduler.yaml  # sdi-scheduler 확인
 
 #### `MALE-Advisor/MALE-Advisor-deploy.yaml`
 
-`analysis-engine`이 포함되어있으며, 스케줄링 후 워크로드 분석 기반 워크로드-노드 배치 결정하는 모듈이다.
+`policy-engine`이 포함되어있으며, MALE 기반 정책 설정하는 모듈이다.
 
 #### `MALE-Profiler/MALE-Profiler-deploy.yaml`
 
-`policy-engine`이이 포함되어있으며, MALE 기반 정책 설정하는 모듈이다.
+`analysis-engine`이 포함되어있으며, 스케줄링 후 워크로드 분석 기반 워크로드-노드 배치 결정하는 모듈이다.
 
 #### 배포
 
@@ -199,7 +199,7 @@ kubectl apply -f MALE-Advisor-deploy.yaml
 ```
 ```bash
 cd ../MALE-Profiler # MALE-profiler 배포
-kubectl apply -f MALE Profiler-deploy.yaml
+kubectl apply -f MALE-Profiler-deploy.yaml
 
 ```
 
@@ -231,14 +231,14 @@ policy-engine로그(로그 확인 방법 하단 기술)
 
 ## 7. 기타 커맨드 레퍼런스
 
-| 목적             | 명령                                                                   | 비고                |                    |
-| -------------- | -------------------------------------------------------------------- | ----------------- | ------------------ |
-| 리소스 적용         | `kubectl apply -f <file>`                                            | 선언적 관리            |                    |
-| 리소스 삭제         | `kubectl delete -f <file>`                                           | —                 |                    |
-| 네임스페이스 전환      | `kubectl config set-context --current --namespace=<ns>`              | 편의 설정             |                    |
-| 스케줄러 검증        | \`kubectl describe pod <파드이름>                                             | grep Scheduler:\` | `sdi-scheduler` 확인 |
+| 목적             | 명령                                                                   | 비고                |
+| -------------- | -------------------------------------------------------------------- | ----------------- |
+| 리소스 적용         | `kubectl apply -f <file>`                                            | 선언적 관리            |
+| 리소스 삭제         | `kubectl delete -f <file>`                                           | —                 |
+| 네임스페이스 전환      | `kubectl config set-context --current --namespace=<ns>`              | 편의 설정             |
+| 스케줄러 검증        | `kubectl describe pod <파드이름> \| grep Scheduler:`                     | `sdi-scheduler` 확인 |
 
-## 8. 워크로 구성 (2개)
+## 8. 워크로드 구성 (2개)
 
 ### 1. YOLO Backbone Service (`yolo-backbone`)
 
